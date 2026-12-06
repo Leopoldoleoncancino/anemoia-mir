@@ -46,9 +46,9 @@ pairs:
     corpus_work: "Plastic Love"
     original_artist: "Mariya Takeuchi"
     original_year: 1984
-    remediation_artist: "Plastic Love [Slowed + Reverb / Mallsoft Edit]"
-    remediation_year: 2020
+    remediation_artist: "Off The Label — Plastic Love (Slowed + Reverb) [Japanese city pop chill edit]"
+    remediation_year: 2017
     subgenre_tag: mallsoft
     original_path: data/raw/plastic_love/original_plastic_love_1984.wav
-    remediation_path: data/raw/plastic_love/plastic_love_slowed_reverb.wav
-    notes: "Extremo anemoico / hauntológico: varispeed descendente, filtrado paso-bajo y reverb espacial larga (activar --mert si el reverb es extremo)."
+    remediation_path: data/raw/plastic_love/plastic_love_slowed_reverb_2017.wav
+    notes: "Ref: https://www.youtube.com/watch?v=R1lLlD2bsjQ (oct 2017, >91K vistas) — Extremo anemoico: varispeed descendente, low-pass y reverb larga (activar --mert si el reverb es extremo)."
