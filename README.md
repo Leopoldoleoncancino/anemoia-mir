@@ -79,7 +79,7 @@ anemoia-mir batch --manifest configs\corpus_plastic_love.yaml --out outputs\corp
 Esto genera:
 * `outputs/corpus_plastic_love/corpus_summary.csv` — Tabla comparativa lista para SPSS / R / Excel / Pandas.
 * `outputs/corpus_plastic_love/corpus_comparative_radar.png` — Gráfico radar superpuesto comparando todos los remixes en los 5 ejes afectivo-técnicos.
-* Una subcarpeta por remix con sus 5 figuras 300 DPI, `report.json`, etiquetas para **Audacity** (`Archivo → Importar → Etiquetas`), regiones para **Reaper** y acordes `.mid` para **MuseScore**.
+* Una subcarpeta por remix con sus 5 figuras 300 DPI, `report.json`, **`summary.md`** (tablas listas para copiar en tu tesis/Google Doc), etiquetas para **Audacity** (`Archivo → Importar → Etiquetas`), regiones para **Reaper** y acordes `.mid` para **MuseScore**.
 
 ### 3. Benchmark sintético reproducible (sin archivos externos)
 ```powershell

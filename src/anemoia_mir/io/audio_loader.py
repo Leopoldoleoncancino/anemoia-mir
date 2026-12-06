@@ -55,8 +55,15 @@ def load_audio(
         # soundfile returns (n_samples, n_channels) -> transpose to (n_channels, n_samples)
         audio = data.T
     except Exception:
-        # Fallback for mp3/m4a via librosa/audioread/ffmpeg
-        audio, sr = librosa.load(str(p), sr=None, mono=False, dtype=np.float32)
+        # Fallback for mp3/m4a/aac via librosa/audioread/ffmpeg
+        try:
+            audio, sr = librosa.load(str(p), sr=None, mono=False, dtype=np.float32)
+        except Exception as exc:
+            raise RuntimeError(
+                f"No se pudo decodificar '{p.name}' ({exc}). "
+                "Para archivos MP3/M4A/AAC/MP4 instala FFmpeg (en Windows: `winget install Gyan.FFmpeg`) "
+                "o conviértelo a WAV/FLAC."
+            ) from exc
         if audio.ndim == 1:
             audio = audio[np.newaxis, :]
 

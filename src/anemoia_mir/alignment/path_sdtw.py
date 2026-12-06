@@ -208,12 +208,39 @@ def align_samples_non_monotonic(
     """
     Detects all sampled segments of the original track inside the Vaporwave remediation,
     handling time-stretching, microtonal pitch-shifting, loops, abrupt cuts, and micro-glitches.
+    Automatically decimates alignment frames for long tracks (5–8 min) to guarantee fast execution.
     """
-    csm, backend_used = build_pitch_compensated_csm(
+    csm_full, backend_used = build_pitch_compensated_csm(
         orig, vw, pitch_est, mert_orig=mert_orig, mert_vw=mert_vw
     )
+
+    # For full-length 5–8 min songs (e.g. 6000x7000 CSM), 2x block-averaging keeps
+    # alignment resolution ~93 ms while making Numba DP 4x faster and 4x lighter in RAM.
+    stride = 1
+    if csm_full.shape[0] * csm_full.shape[1] > 4_500_000:
+        stride = 2
+        if csm_full.shape[0] * csm_full.shape[1] > 18_000_000:
+            stride = 3
+
+    if stride > 1:
+        n_o_trim = (csm_full.shape[0] // stride) * stride
+        n_v_trim = (csm_full.shape[1] // stride) * stride
+        csm = (
+            csm_full[:n_o_trim, :n_v_trim]
+            .reshape(n_o_trim // stride, stride, n_v_trim // stride, stride)
+            .mean(axis=(1, 3))
+            .astype(np.float32)
+        )
+        orig_times = orig.frame_times[:n_o_trim:stride]
+        vw_times = vw.frame_times[:n_v_trim:stride]
+        dt = float((orig.hop_length * stride) / orig.sr)
+    else:
+        csm = csm_full
+        orig_times = orig.frame_times
+        vw_times = vw.frame_times
+        dt = float(orig.hop_length / orig.sr)
+
     n_orig, n_vw = csm.shape
-    dt = float(orig.hop_length / orig.sr)
 
     # Adaptive similarity baseline on whitened CSM: tight enough to cut cleanly at loop boundaries
     bg_p75 = float(np.percentile(csm, 75))
@@ -223,12 +250,14 @@ def align_samples_non_monotonic(
     score_mat = np.where(score_mat < 0.0, score_mat * 2.2, score_mat).astype(np.float32)
 
     col_active = np.ones(n_vw, dtype=np.bool_)
-    min_frames = max(5, int(round(0.35 / dt)))
-    max_iters = 64
+    min_frames = max(4, int(round(0.32 / dt)))
+    max_iters = 80
 
     raw_segments: list[RawAlignedSegment] = []
 
     for _ in range(max_iters):
+        if int(np.sum(col_active)) < min_frames:
+            break
         pi, pj, best_score = _smith_waterman_step(score_mat, col_active)
         if len(pi) < min_frames or best_score <= 0.0:
             break
@@ -237,18 +266,18 @@ def align_samples_non_monotonic(
         i0, i1 = int(pi[0]), int(pi[-1])
         col_active[j0 : j1 + 1] = False
 
-        vw_start = float(vw.frame_times[j0])
-        vw_end = float(vw.frame_times[min(j1 + 1, n_vw - 1)]) if j1 + 1 < n_vw else float(vw.frame_times[j1] + dt)
-        orig_start = float(orig.frame_times[i0])
-        orig_end = float(orig.frame_times[min(i1 + 1, n_orig - 1)]) if i1 + 1 < n_orig else float(orig.frame_times[i1] + dt)
+        vw_start = float(vw_times[j0])
+        vw_end = float(vw_times[min(j1 + 1, n_vw - 1)]) if j1 + 1 < n_vw else float(vw_times[j1] + dt)
+        orig_start = float(orig_times[i0])
+        orig_end = float(orig_times[min(i1 + 1, n_orig - 1)]) if i1 + 1 < n_orig else float(orig_times[i1] + dt)
 
         vw_dur = vw_end - vw_start
         orig_dur = orig_end - orig_start
-        if vw_dur < 0.35 or orig_dur < 0.25:
+        if vw_dur < 0.30 or orig_dur < 0.20:
             continue
 
-        t_vw_pts = vw.frame_times[pj]
-        t_orig_pts = orig.frame_times[pi]
+        t_vw_pts = vw_times[pj]
+        t_orig_pts = orig_times[pi]
         if len(t_vw_pts) >= 4 and (t_vw_pts[-1] - t_vw_pts[0]) > 0.2:
             slope = float(np.polyfit(t_vw_pts, t_orig_pts, 1)[0])
         else:
@@ -260,7 +289,7 @@ def align_samples_non_monotonic(
             continue
         if mean_conf < max(0.36, threshold):
             continue
-        if vw_dur < cfg.min_segment_sec and mean_conf < max(0.55, threshold + 0.08):
+        if vw_dur < cfg.min_segment_sec and mean_conf < max(0.55, threshold + 0.06):
             continue
 
         raw_segments.append(
@@ -280,18 +309,23 @@ def align_samples_non_monotonic(
 
     raw_segments.sort(key=lambda s: s.vw_start_sec)
 
-    # Merge segments that are actually continuous across a tiny noisy gap
+    # Merge ONLY truly forward-continuous segments across tiny noisy gaps; NEVER merge backward loop/glitch jumps!
     merged: list[RawAlignedSegment] = []
     for seg in raw_segments:
         if merged:
             prev = merged[-1]
             vw_gap = seg.vw_start_sec - prev.vw_end_sec
+            orig_forward_delta = seg.orig_start_sec - prev.orig_end_sec
             expected_orig = prev.orig_end_sec + vw_gap * prev.local_tempo_ratio
             orig_jump = abs(seg.orig_start_sec - expected_orig)
-            if -0.15 <= vw_gap <= 0.45 and orig_jump <= 0.65:
+            if (
+                -0.10 <= vw_gap <= 0.45
+                and orig_forward_delta >= -0.12
+                and orig_jump <= 0.60
+            ):
                 comb_pi = np.concatenate([prev.path_orig_frames, seg.path_orig_frames])
                 comb_pj = np.concatenate([prev.path_vw_frames, seg.path_vw_frames])
-                slope = float(np.polyfit(vw.frame_times[comb_pj], orig.frame_times[comb_pi], 1)[0])
+                slope = float(np.polyfit(vw_times[comb_pj], orig_times[comb_pi], 1)[0])
                 merged[-1] = RawAlignedSegment(
                     segment_id=prev.segment_id,
                     vw_start_sec=prev.vw_start_sec,
@@ -381,8 +415,8 @@ def align_samples_non_monotonic(
 
     return AlignmentResult(
         csm=csm,
-        orig_times=orig.frame_times,
-        vw_times=vw.frame_times,
+        orig_times=orig_times,
+        vw_times=vw_times,
         segments=merged,
         global_tempo_ratio=round(global_tempo_ratio, 4),
         source_coverage_ratio=round(source_cov, 3),

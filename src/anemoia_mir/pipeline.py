@@ -21,6 +21,7 @@ from anemoia_mir.reporting.exporters import (
     export_chords_midi,
     export_corpus_summary_csv,
     export_json,
+    export_markdown_summary,
     export_reaper_regions_csv,
     export_segments_csv,
 )
@@ -362,6 +363,7 @@ def analyze_pair(
     formats = set(cfg.reporting.export_formats)
     if "json" in formats:
         export_json(report, out_path)
+        export_markdown_summary(report, out_path)
     if "csv" in formats:
         export_segments_csv(report, out_path)
         export_corpus_summary_csv([report], out_path / "pair_summary.csv")

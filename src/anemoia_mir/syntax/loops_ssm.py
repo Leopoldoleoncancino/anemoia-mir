@@ -54,6 +54,64 @@ def _checkerboard_novelty_mean(ssm: np.ndarray, half_size: int = 8) -> float:
     return float(np.mean(nov)) if nov else 0.0
 
 
+def _detect_short_lag_stutters(
+    vw_cqt: CQTFeatures,
+    min_lag_sec: float = 0.22,
+    max_lag_sec: float = 0.95,
+) -> tuple[int, float]:
+    """
+    Detects rapid Eccojam / Future Funk micro-repetitions (stutters/glitches in 0.22–0.95 s)
+    by scanning short-lag frame self-similarity on zero-mean 36-bin chroma.
+    """
+    dt = float(vw_cqt.hop_length / vw_cqt.sr)
+    min_lag = max(3, int(round(min_lag_sec / dt)))
+    max_lag = max(min_lag + 1, int(round(max_lag_sec / dt)))
+
+    feat = vw_cqt.chroma_36 - np.mean(vw_cqt.chroma_36, axis=0, keepdims=True)
+    norms = np.linalg.norm(feat, axis=0, keepdims=True) + 1e-8
+    feat = (feat / norms).astype(np.float32)
+    n = feat.shape[1]
+    if n < max_lag + 8:
+        return 0, 0.0
+
+    # Measure frame-to-frame spectral change so sustained static chords are never mistaken for stutters
+    frame_change = 1.0 - np.sum(feat[:, 1:] * feat[:, :-1], axis=0)
+    active_var = np.concatenate([[0.0], frame_change])
+
+    stutter_events: list[tuple[int, int, float]] = []
+    for lag in range(min_lag, min(max_lag + 1, n // 2)):
+        sim = np.sum(feat[:, :-lag] * feat[:, lag:], axis=0)
+        high = sim >= 0.90
+        run_len = 0
+        for idx, is_hi in enumerate(high):
+            if is_hi:
+                run_len += 1
+            else:
+                if run_len >= lag:
+                    seg_start = idx - run_len
+                    if float(np.max(active_var[seg_start:idx])) >= 0.06:
+                        stutter_events.append((seg_start, idx, lag * dt))
+                run_len = 0
+        if run_len >= lag:
+            seg_start = len(high) - run_len
+            if float(np.max(active_var[seg_start : len(high)])) >= 0.06:
+                stutter_events.append((seg_start, len(high), lag * dt))
+
+    if not stutter_events:
+        return 0, 0.0
+
+    stutter_events.sort(key=lambda x: x[0])
+    merged_stutters: list[tuple[int, int, float]] = []
+    for st, en, lag_s in stutter_events:
+        if merged_stutters and st <= merged_stutters[-1][1] + 2:
+            p_st, p_en, p_lag = merged_stutters[-1]
+            merged_stutters[-1] = (p_st, max(p_en, en), max(p_lag, lag_s))
+        else:
+            merged_stutters.append((st, en, lag_s))
+
+    return len(merged_stutters), float(max(x[2] for x in merged_stutters))
+
+
 def analyze_structure_and_loops(
     orig_cqt: CQTFeatures,
     vw_cqt: CQTFeatures,
@@ -74,13 +132,14 @@ def analyze_structure_and_loops(
 
     segs = alignment.segments
     if not segs:
+        stutter_cnt, stutter_max = _detect_short_lag_stutters(vw_cqt, max_lag_sec=micro_glitch_max_sec)
         metrics = StructureRhythmMetrics(
             loop_recurrence_ratio=0.0,
             max_consecutive_loop_repeats=0,
             mean_segment_duration_sec=0.0,
             abrupt_cuts_per_minute=0.0,
-            micro_glitches_count=0,
-            micro_glitch_max_sec=0.0,
+            micro_glitches_count=stutter_cnt,
+            micro_glitch_max_sec=round(stutter_max, 3),
             onset_sharpness_orig=onset_orig,
             onset_sharpness_vw=onset_vw,
             onset_sharpness_delta_pct=onset_delta_pct,
@@ -108,8 +167,7 @@ def analyze_structure_and_loops(
         else:
             cur_consec = 0
             prev_cid = None
-        if cur_consec > max_consec:
-            max_consec = cur_consec
+        max_consec = max(max_consec, cur_consec)
 
     durs = [s.vw_end_sec - s.vw_start_sec for s in segs]
     mean_seg_dur = float(np.mean(durs))
@@ -123,8 +181,9 @@ def analyze_structure_and_loops(
         for s in segs
         if s.transition_type == "micro_glitch" or (s.vw_end_sec - s.vw_start_sec) <= micro_glitch_max_sec
     ]
-    glitch_count = len(glitches)
-    glitch_max_sec = float(max(glitches)) if glitches else 0.0
+    stutter_cnt, stutter_max = _detect_short_lag_stutters(vw_cqt, max_lag_sec=micro_glitch_max_sec)
+    glitch_count = max(len(glitches), stutter_cnt)
+    glitch_max_sec = max(float(max(glitches)) if glitches else 0.0, stutter_max)
 
     # Teleology dissolution: measures breakdown of linear narrative progression t_orig(t_vw)
     # Combines: low source coverage (fixating on tiny slice), high loop recurrence, and abrupt cuts

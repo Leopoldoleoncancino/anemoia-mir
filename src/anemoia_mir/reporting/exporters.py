@@ -180,3 +180,54 @@ def export_chords_midi(
     p_orig = _write(orig_chords, bpm_orig, scores_dir / "chords_original.mid")
     p_vw = _write(vw_chords, bpm_vw, scores_dir / "chords_remediation.mid")
     return p_orig, p_vw
+
+
+def export_markdown_summary(report: PairAnalysisReport, out_dir: Path) -> Path:
+    """Exports a thesis-ready Spanish Markdown report ready to copy into Google Docs or Word."""
+    m = report.metadata
+    g = report.global_remediation
+    h = report.meyer_expectation.harmony
+    s = report.meyer_expectation.structure_and_rhythm
+    v = report.meyer_expectation.melody_and_voice
+    t = report.timbre_degradation
+    a = report.affective_profile
+
+    lines = [
+        f"# Reporte Musicológico — `{m.pair_id}`",
+        "",
+        f"- **Obra original:** {m.original_artist} — *{m.corpus_work}* ({m.original_year or 's/f'})",
+        f"- **Remediación:** {m.remediation_artist} ({m.remediation_year or 's/f'}) · Subgénero: `{m.subgenre_tag}`",
+        f"- **Clasificación afectiva:** **{a.regime_classification}** (Índice IEM: **{a.meyer_frustration_index:.1f} / 100**)",
+        "",
+        "## 1. Métricas Comparativas Principales",
+        "",
+        "| Dimensión | Métrica | Valor |",
+        "|---|---|---|",
+        f"| **Tempo y Pitch** | Variación de BPM / Ratio | `{g.slowdown_percent:+.2f}%` (`{g.tempo_ratio:.3f}×`, {g.tempo_original_bpm:.1f} → {g.tempo_remediation_bpm:.1f} BPM) |",
+        f"| **Tempo y Pitch** | Desplazamiento tonal | `{g.pitch_shift_semitones:+.2f} st` (`{g.pitch_shift_cents:+.1f} cents`) · Varispeed acoplado: `{'Sí' if g.varispeed_coupled else 'No'}` |",
+        f"| **Tonalidad** | Original → Remediación | `{g.key_original}` → `{g.key_remediation}` |",
+        f"| **Armonía (Meyer)** | Estasis / Entropía | Índice `{h.harmonic_stasis_index:.2f}` ({h.harmonic_entropy_orig:.2f} → {h.harmonic_entropy_vw:.2f} bits) |",
+        f"| **Armonía (Meyer)** | Truncamiento pre-cadencial | `{h.pre_cadential_loops_count}` bucles · Tasa de interrupción `{h.cadence_interruption_rate * 100:.0f}%` |",
+        f"| **Estructura** | Bucles y micro-glitches | Recurrencia `{s.loop_recurrence_ratio * 100:.1f}%` (máx `{s.max_consecutive_loop_repeats}×`) · Glitches: `{s.micro_glitches_count}` |",
+        f"| **Voz** | Despersonalización vocal | `ΔF₀ = {v.vocal_f0_shift_semitones:+.2f} st` · `ΔF₁ = {v.formant_f1_shift_pct:+.1f}%` · Índice `{v.vocal_depersonalization_index:.2f}` |",
+        f"| **Timbre (Medio)** | Low-pass y Reverberación | `ΔCentroide = {t.spectral_centroid_delta_pct:+.1f}%` · `>4 kHz = {t.high_freq_energy_loss_db_gt4k:+.1f} dB` · `ΔRT₆₀ = {t.rt60_delta_sec:+.2f} s` |",
+        "",
+        "## 2. Segmentos Sampleados Detectados",
+        "",
+        "| # | Remediación (s) | Original (s) | Compases Orig. | Ratio | Bucle | Transición | Corte Cadencial |",
+        "|---:|---|---|---|---:|---|---|---|",
+    ]
+    for seg in report.alignment_segments[:40]:
+        cad = f"Sí (`{seg.truncated_target_chord}`)" if seg.truncates_cadence else "No"
+        lines.append(
+            f"| {seg.segment_id} | {seg.vw_start_sec:.2f}–{seg.vw_end_sec:.2f} | "
+            f"{seg.orig_start_sec:.2f}–{seg.orig_end_sec:.2f} | `{seg.orig_bars}` | "
+            f"{seg.local_tempo_ratio:.3f}× | `{seg.loop_cluster_id or '-'}` | `{seg.transition_type}` | {cad} |"
+        )
+    if a.interpretation_notes:
+        lines.extend(["", "## 3. Lectura Interpretativa Automática", ""])
+        lines.extend([f"- {n}" for n in a.interpretation_notes])
+
+    out_path = out_dir / "summary.md"
+    out_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return out_path

@@ -1,40 +1,54 @@
-# Manifiesto del corpus central: "Plastic Love" (Mariya Takeuchi, 1984) y sus remediaciones.
+# Manifiesto del corpus central: "Plastic Love" (Mariya Takeuchi, 1984) y sus remediaciones documentadas.
+# Referencias verificadas en Wikipedia, Discogs, YouTube/Repost Network y comunidades City Pop / Future Funk
+# (WhoSampled requiere navegación directa desde tu navegador local por verificación Cloudflare).
+#
 # Coloca tus archivos WAV/FLAC/MP3 en data/raw/plastic_love/ y ejecuta:
-#   anemoia-mir batch --manifest configs/corpus_plastic_love.yaml --out outputs/corpus_plastic_love
+#   anemoia-mir batch --manifest configs/corpus_plastic_love.yaml --out outputs/corpus_plastic_love --mode full
 
-corpus_name: "Plastic Love — Remediaciones Vaporwave y Controles Future Funk"
+corpus_name: "Plastic Love (Mariya Takeuchi, 1984) — Remediaciones Documentadas"
 config_profile: configs/default_3060_12gb.yaml
 
 pairs:
-  - pair_id: plastic_love_vw_01
+  - pair_id: plastic_love_android_apartment_2015
     corpus_work: "Plastic Love"
     original_artist: "Mariya Takeuchi"
     original_year: 1984
-    remediation_artist: "Remediación Vaporwave 01 (editar nombre)"
-    remediation_year: 2016
+    remediation_artist: "悲しい ANDROID - APARTMENT¶ — Glittered Eyelids"
+    remediation_year: 2015
     subgenre_tag: classic_vaporwave
     original_path: data/raw/plastic_love/original_plastic_love_1984.wav
-    remediation_path: data/raw/plastic_love/remix_vaporwave_01.wav
-    notes: "Ejemplo principal de congelamiento armónico en bucle pre-cadencial."
+    remediation_path: data/raw/plastic_love/android_apartment_glittered_eyelids_2015.wav
+    notes: "Ref: https://www.youtube.com/watch?v=GqfSGY79N7o — Remediación temprana (2015) con cortes, looping y textura vaporwave/future-funk."
 
-  - pair_id: plastic_love_mallsoft_01
+  - pair_id: plastic_love_night_tempo_2016
     corpus_work: "Plastic Love"
     original_artist: "Mariya Takeuchi"
     original_year: 1984
-    remediation_artist: "Remediación Mallsoft / Slowed+Reverb (editar nombre)"
-    remediation_year: 2019
-    subgenre_tag: mallsoft
+    remediation_artist: "Night Tempo — Plastic Love (100% Pure Remastered)"
+    remediation_year: 2016
+    subgenre_tag: future_funk
     original_path: data/raw/plastic_love/original_plastic_love_1984.wav
-    remediation_path: data/raw/plastic_love/remix_mallsoft_01.wav
-    notes: "Alto RT60 y filtrado paso-bajo (ambiente de centro comercial / muzak)."
+    remediation_path: data/raw/plastic_love/night_tempo_plastic_love_2016.wav
+    notes: "Ref: Discogs r13367088 / Artzie Music (marzo 2016, >7M vistas) — Caso control Future Funk: aceleración, bombo 4/4 y sidechain estilo Daft Punk."
 
-  - pair_id: plastic_love_futurefunk_control
+  - pair_id: plastic_love_mikazuki_bigwave_2018
     corpus_work: "Plastic Love"
     original_artist: "Mariya Takeuchi"
     original_year: 1984
-    remediation_artist: "Control Future Funk (p. ej. Night Tempo / Macross 82-99)"
+    remediation_artist: "ミカヅキBIGWAVE — Plastic Beatのダンス (WAVESウェーブス)"
     remediation_year: 2018
     subgenre_tag: future_funk
     original_path: data/raw/plastic_love/original_plastic_love_1984.wav
-    remediation_path: data/raw/plastic_love/remix_futurefunk_01.wav
-    notes: "Caso control: aceleración y sidechain (celebración retro vs. anemoia)."
+    remediation_path: data/raw/plastic_love/mikazuki_bigwave_plastic_beat_2018.wav
+    notes: "Ref: https://www.youtube.com/watch?v=x7DE_r8MLY4 — Fragmentación rítmica/vocal intensa (chops cortos y percusión superpuesta)."
+
+  - pair_id: plastic_love_slowed_reverb_mallsoft
+    corpus_work: "Plastic Love"
+    original_artist: "Mariya Takeuchi"
+    original_year: 1984
+    remediation_artist: "Plastic Love [Slowed + Reverb / Mallsoft Edit]"
+    remediation_year: 2020
+    subgenre_tag: mallsoft
+    original_path: data/raw/plastic_love/original_plastic_love_1984.wav
+    remediation_path: data/raw/plastic_love/plastic_love_slowed_reverb.wav
+    notes: "Extremo anemoico / hauntológico: varispeed descendente, filtrado paso-bajo y reverb espacial larga (activar --mert si el reverb es extremo)."

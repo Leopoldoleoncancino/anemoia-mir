@@ -47,14 +47,20 @@ def plot_alignment_csm(
         float(alignment.vw_times[0]) if len(alignment.vw_times) else 0.0,
         float(alignment.vw_times[-1]) if len(alignment.vw_times) else 1.0,
     ]
+    csm_disp = alignment.csm.T
+    if csm_disp.shape[0] > 1200 or csm_disp.shape[1] > 1200:
+        step_y = max(1, csm_disp.shape[0] // 1200)
+        step_x = max(1, csm_disp.shape[1] // 1200)
+        csm_disp = csm_disp[::step_y, ::step_x]
+
     im = ax.imshow(
-        alignment.csm.T,
+        csm_disp,
         origin="lower",
         aspect="auto",
         extent=extent,
         cmap="magma",
-        vmin=float(np.percentile(alignment.csm, 40)),
-        vmax=float(np.percentile(alignment.csm, 99.5)),
+        vmin=float(np.percentile(csm_disp, 40)),
+        vmax=float(np.percentile(csm_disp, 99.5)),
     )
 
     palette = ["#00e5ff", "#76ff03", "#ffea00", "#ff6d00", "#e040fb", "#18ffff"]
