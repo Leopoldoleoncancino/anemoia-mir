@@ -1,0 +1,40 @@
+# Manifiesto del corpus central: "Plastic Love" (Mariya Takeuchi, 1984) y sus remediaciones.
+# Coloca tus archivos WAV/FLAC/MP3 en data/raw/plastic_love/ y ejecuta:
+#   anemoia-mir batch --manifest configs/corpus_plastic_love.yaml --out outputs/corpus_plastic_love
+
+corpus_name: "Plastic Love — Remediaciones Vaporwave y Controles Future Funk"
+config_profile: configs/default_3060_12gb.yaml
+
+pairs:
+  - pair_id: plastic_love_vw_01
+    corpus_work: "Plastic Love"
+    original_artist: "Mariya Takeuchi"
+    original_year: 1984
+    remediation_artist: "Remediación Vaporwave 01 (editar nombre)"
+    remediation_year: 2016
+    subgenre_tag: classic_vaporwave
+    original_path: data/raw/plastic_love/original_plastic_love_1984.wav
+    remediation_path: data/raw/plastic_love/remix_vaporwave_01.wav
+    notes: "Ejemplo principal de congelamiento armónico en bucle pre-cadencial."
+
+  - pair_id: plastic_love_mallsoft_01
+    corpus_work: "Plastic Love"
+    original_artist: "Mariya Takeuchi"
+    original_year: 1984
+    remediation_artist: "Remediación Mallsoft / Slowed+Reverb (editar nombre)"
+    remediation_year: 2019
+    subgenre_tag: mallsoft
+    original_path: data/raw/plastic_love/original_plastic_love_1984.wav
+    remediation_path: data/raw/plastic_love/remix_mallsoft_01.wav
+    notes: "Alto RT60 y filtrado paso-bajo (ambiente de centro comercial / muzak)."
+
+  - pair_id: plastic_love_futurefunk_control
+    corpus_work: "Plastic Love"
+    original_artist: "Mariya Takeuchi"
+    original_year: 1984
+    remediation_artist: "Control Future Funk (p. ej. Night Tempo / Macross 82-99)"
+    remediation_year: 2018
+    subgenre_tag: future_funk
+    original_path: data/raw/plastic_love/original_plastic_love_1984.wav
+    remediation_path: data/raw/plastic_love/remix_futurefunk_01.wav
+    notes: "Caso control: aceleración y sidechain (celebración retro vs. anemoia)."

@@ -1,0 +1,66 @@
+# Manifiesto completo del corpus de la tesis:
+# "Transformación afectiva del City Pop japonés en el Vaporwave mediante la frustración de expectativas musicales"
+# Obras base: Plastic Love (1984), Stay With Me (1979), Fantasy (1983), Telephone Number (1984).
+
+corpus_name: "Corpus Completo Tesis EMIA — City Pop a Vaporwave"
+config_profile: configs/default_3060_12gb.yaml
+
+pairs:
+  # 1. Caso de estudio central: Plastic Love (Mariya Takeuchi, 1984)
+  - pair_id: plastic_love_vw_01
+    corpus_work: "Plastic Love"
+    original_artist: "Mariya Takeuchi"
+    original_year: 1984
+    remediation_artist: "Remediación Vaporwave 01"
+    remediation_year: 2016
+    subgenre_tag: classic_vaporwave
+    original_path: data/raw/plastic_love/original_plastic_love_1984.wav
+    remediation_path: data/raw/plastic_love/remix_vaporwave_01.wav
+    notes: "Congelamiento armónico en bucles repetitivos pre-cadenciales."
+
+  - pair_id: plastic_love_ff_control
+    corpus_work: "Plastic Love"
+    original_artist: "Mariya Takeuchi"
+    original_year: 1984
+    remediation_artist: "Control Future Funk"
+    remediation_year: 2018
+    subgenre_tag: future_funk
+    original_path: data/raw/plastic_love/original_plastic_love_1984.wav
+    remediation_path: data/raw/plastic_love/remix_futurefunk_01.wav
+    notes: "Contraste: aceleración y celebración retro."
+
+  # 2. Stay With Me (Miki Matsubara, 1979) — Despersonalización vocal y glitches
+  - pair_id: stay_with_me_vw_01
+    corpus_work: "Stay With Me"
+    original_artist: "Miki Matsubara"
+    original_year: 1979
+    remediation_artist: "Remediación Vaporwave 01"
+    remediation_year: 2017
+    subgenre_tag: classic_vaporwave
+    original_path: data/raw/stay_with_me/original_stay_with_me_1979.wav
+    remediation_path: data/raw/stay_with_me/remix_vaporwave_01.wav
+    notes: "Despersonalización vocal en fragmentos glitcheados."
+
+  # 3. Fantasy (Meiko Nakahara, 1983)
+  - pair_id: fantasy_vw_01
+    corpus_work: "Fantasy"
+    original_artist: "Meiko Nakahara"
+    original_year: 1983
+    remediation_artist: "Remediación Vaporwave 01"
+    remediation_year: 2018
+    subgenre_tag: classic_vaporwave
+    original_path: data/raw/fantasy/original_fantasy_1983.wav
+    remediation_path: data/raw/fantasy/remix_vaporwave_01.wav
+    notes: "Obra complementaria del corpus."
+
+  # 4. Telephone Number (Junko Ohashi, 1984)
+  - pair_id: telephone_number_vw_01
+    corpus_work: "Telephone Number"
+    original_artist: "Junko Ohashi"
+    original_year: 1984
+    remediation_artist: "Remediación Vaporwave 01"
+    remediation_year: 2018
+    subgenre_tag: classic_vaporwave
+    original_path: data/raw/telephone_number/original_telephone_number_1984.wav
+    remediation_path: data/raw/telephone_number/remix_vaporwave_01.wav
+    notes: "Obra complementaria del corpus."

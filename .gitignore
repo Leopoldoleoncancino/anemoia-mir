@@ -1,0 +1,35 @@
+# Python & Environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+.ruff_cache/
+dist/
+build/
+*.egg-info/
+
+# Audio data, caches, models & generated outputs (copyrighted audio never pushed to Git)
+data/raw/
+data/cache_stems/
+models/
+outputs/
+*.wav
+*.flac
+*.mp3
+*.m4a
+*.ogg
+*.aiff
+*.npz
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

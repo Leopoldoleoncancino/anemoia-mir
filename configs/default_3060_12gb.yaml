@@ -1,0 +1,58 @@
+# Perfil optimizado para Windows 11 + NVIDIA RTX 3060 (12 GB VRAM) + Ryzen 9 5900X (32 GB RAM)
+hardware:
+  device: auto              # auto | cuda | cpu
+  fp16: true                # Reduce uso de VRAM en Demucs / MERT / torchcrepe
+  empty_cache_between_stages: true
+  num_workers: 4
+
+audio:
+  sample_rate: 44100
+  target_lufs: -14.0
+  normalize_loudness: true
+
+cache:
+  enabled: true
+  stems_dir: data/cache_stems
+  features_dir: data/cache_features
+
+separation:
+  backend: auto             # auto (demucs si disponible, si no hpss) | demucs | hpss
+  demucs_model: htdemucs_ft
+  demucs_segment: 7         # ~3.6 GB VRAM pico en RTX 3060 12 GB
+  demucs_shifts: 1          # 1 = rápido y preciso; 2 = marginalmente más SDR (+2x tiempo)
+
+alignment:
+  cqt_bins_per_octave: 36   # 33.3 cents/bin (captura varispeed microtonal)
+  cqt_n_octaves: 6
+  cqt_hop_length: 2048      # ~46.4 ms por frame a 44.1 kHz
+  max_pitch_shift_semitones: 12
+  tempo_ratio_min: 0.50     # Hasta -50% ralentización (Vaporwave extremo)
+  tempo_ratio_max: 1.45     # Hasta +45% aceleración (Future Funk)
+  min_segment_sec: 1.2      # Segmento estructural mínimo
+  micro_glitch_max_sec: 1.0 # Umbral para detección de micro-repeticiones / glitches
+  min_csm_confidence: 0.42
+  use_mert: false           # Activar en --mode full para pistas con reverb extremo / mallsoft
+  mert_model_id: m-a-p/MERT-v1-95M
+
+syntax:
+  beat_backend: auto        # auto (beat_this si disponible, si no librosa) | beat_this | librosa
+  chord_vocabulary: sevenths # triads | sevenths (72 acordes incl. maj7, min7, dom7, m7b5)
+  vocal_f0_backend: auto    # auto (torchcrepe si disponible, si no pyin) | torchcrepe | pyin
+  formant_backend: auto     # auto (parselmouth si disponible, si no lpc) | parselmouth | lpc
+  cadence_lookahead_sec: 2.5
+
+timbre:
+  n_fft: 4096
+  hop_length: 512
+  high_freq_cutoff_hz: 4000.0
+  wow_flutter_band_hz: [0.5, 6.0]
+
+reporting:
+  dpi: 300
+  export_formats:
+    - json
+    - csv
+    - audacity
+    - reaper
+    - midi
+    - plots
